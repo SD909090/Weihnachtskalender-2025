@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innovation Advent Calendar</title>
+    <!-- Tailwind CSS für das Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Animations */
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(-10px); }
+            100% { transform: translateY(110vh) translateX(10px); }
+        }
+        .animate-fall {
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        .animate-spin-slow {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        /* Fade In Animation */
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100">
+    <div id="root"></div>
+
+    <!-- Import Map: Sagt dem Browser, wo er React findet -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.294.0?bundle"
+      }
+    }
+    </script>
+
+    <!-- Babel Standalone: Übersetzt JSX im Browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Dein React Code -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        // Wir importieren die Icons direkt aus der Bibliothek
+        import { 
+            Lock, Unlock, Sparkles, BrainCircuit, Clapperboard, Mic, Layers, 
+            Wand2, Bot, Image as ImageIcon, Video, Palette, Lightbulb, Share2, 
+            MonitorPlay, Zap, Gift, Aperture, Repeat, Hash, Glasses, FileVideo, Music 
+        } from 'lucide-react';
+
+        const AdventCalendar = () => {
+            const [openDoors, setOpenDoors] = useState([]);
+            const [currentDate, setCurrentDate] = useState(new Date());
+            const [modalContent, setModalContent] = useState(null);
+
+            // Simuliere Datum für Testzwecke (auskommentieren für Produktion!)
+            // const currentDate = new Date(2025, 11, 24); 
+
+            // Content: Medienproduktion, KI, Innovation, Design
+            const adventData = [
+                { day: 1, text: "Prompt Engineering ist das neue 'Kannst du mal kurz Photoshop aufmachen?'", icon: <Sparkles size={40} /> },
+                { day: 2, text: "Warten auf das Rendering ist die moderne Form der Meditation. Ommm.", icon: <Video size={40} /> },
+                { day: 3, text: "Ein Bild sagt mehr als 1000 Worte. Ein guter KI-Prompt spart dir 1000 Klicks.", icon: <Bot size={40} /> },
+                { day: 4, text: "Dateiname: 'Imagefilm_Final_V3_EchtJetzt_Korrektur_NEU.mp4'", icon: <FileVideo size={40} /> },
+                { day: 5, text: "Künstliche Intelligenz hat keine Ahnung, wie schwer Hände zu zeichnen sind. (6 Finger sind normal, oder?)", icon: <BrainCircuit size={40} /> },
+                { day: 6, text: "Wir fixen das in der Post-Production. (Der Satz des Grauens).", icon: <Wand2 size={40} /> },
+                { day: 7, text: "Innovation ist, wenn man trotzdem lacht... auch wenn das Tool gerade abgestürzt ist.", icon: <Lightbulb size={40} /> },
+                { day: 8, text: "Der Kunde: 'Das Logo bitte etwas größer. Und poppiger.'", icon: <Palette size={40} /> },
+                { day: 9, text: "ChatGPT ist wie der Praktikant, der nie schläft, aber manchmal halluziniert.", icon: <Bot size={40} /> },
+                { day: 10, text: "Green Screen: Wo Realität aufhört und grünes Klebeband anfängt.", icon: <Aperture size={40} /> },
+                { day: 11, text: "Ebenen-Chaos in Photoshop: 'Layer 99 copy 2' ist mein Lifestyle.", icon: <Layers size={40} /> },
+                { day: 12, text: "Content is King, aber Distribution is Queen (und die hat das Sagen).", icon: <Share2 size={40} /> },
+                { day: 13, text: "Ein Podcast ist auch nur ein Meeting, bei dem einer zuhört.", icon: <Mic size={40} /> },
+                { day: 14, text: "VR-Brille auf. Realität aus. Meeting im Metaverse (wo niemand Beine hat).", icon: <Glasses size={40} /> },
+                { day: 15, text: "Exporting... Do not touch mouse or keyboard. Nicht atmen. Nicht hinsehen.", icon: <Zap size={40} /> },
+                { day: 16, text: "Warum einfach, wenn es auch mit 4K, 60fps und 3D-Animation geht?", icon: <MonitorPlay size={40} /> },
+                { day: 17, text: "Stable Diffusion Wichtel-Geschenk: Ein Porträt von dir als Astronaut im Barock-Stil.", icon: <ImageIcon size={40} /> },
+                { day: 18, text: "Timeline-Tetris: Wenn der Schnittplatz aussieht wie ein modernes Kunstwerk.", icon: <Clapperboard size={40} /> },
+                { day: 19, text: "Das Briefing war kurz: 'Mach es einfach schön und viral.'", icon: <Hash size={40} /> },
+                { day: 20, text: "KI nimmt uns nicht die Jobs weg. Jemand, der KI bedienen kann, nimmt uns die Jobs weg.", icon: <BrainCircuit size={40} /> },
+                { day: 21, text: "Audio-Pegel im roten Bereich? Nennen wir es einfach 'Dynamic Range Compression'.", icon: <Music size={40} /> },
+                { day: 22, text: "Auflösung: 8K. Stimmung: Pixelig.", icon: <MonitorPlay size={40} /> },
+                { day: 23, text: "Morgen Kinder wird's was geben... hoffentlich keine Korrekturschleife mehr.", icon: <Repeat size={40} /> },
+                { day: 24, text: "Render complete. Upload complete. Frohes Fest und Offline-Modus an!", icon: <Gift size={60} className="text-pink-500" /> },
+            ];
+
+            // Überprüfen, ob ein Türchen geöffnet werden darf
+            const isDoorUnlockable = (day) => {
+                if (currentDate.getMonth() === 11) { // 11 = Dezember
+                    return currentDate.getDate() >= day;
+                }
+                // Für Demo-Zwecke (wenn nicht Dezember ist):
+                return true; 
+            };
+
+            const handleDoorClick = (dayData) => {
+                if (isDoorUnlockable(dayData.day)) {
+                    if (!openDoors.includes(dayData.day)) {
+                        setOpenDoors([...openDoors, dayData.day]);
+                    }
+                    setModalContent(dayData);
+                } else {
+                    alert(`Noch nicht so weit! Innovation braucht Zeit. Warte bis Tag ${dayData.day}.`);
+                }
+            };
+
+            const closeModal = () => {
+                setModalContent(null);
+            };
+
+            // Schneeflocken Generierung
+            const Snowflakes = () => {
+                return (
+                    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+                        {[...Array(50)].map((_, i) => (
+                            <div
+                                key={i}
+                                className="absolute bg-white rounded-full opacity-60 animate-fall"
+                                style={{
+                                    left: `${Math.random() * 100}%`,
+                                    top: `-${Math.random() * 20}%`,
+                                    width: `${Math.random() * 5 + 2}px`,
+                                    height: `${Math.random() * 5 + 2}px`,
+                                    animationDuration: `${Math.random() * 10 + 5}s`,
+                                    animationDelay: `${Math.random() * 5}s`,
+                                }}
+                            />
+                        ))}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-900 text-slate-100 font-sans relative overflow-x-hidden">
+                    {/* Background: Creative Agency vibe */}
+                    <div className="fixed inset-0 z-0 opacity-30 pointer-events-none">
+                        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+                        <div className="absolute left-0 top-0 -z-10 h-[400px] w-[400px] rounded-full bg-purple-600 opacity-20 blur-[120px]"></div>
+                        <div className="absolute right-0 bottom-0 -z-10 h-[400px] w-[400px] rounded-full bg-cyan-500 opacity-20 blur-[120px]"></div>
+                    </div>
+                    
+                    <Snowflakes />
+
+                    <main className="relative z-10 container mx-auto px-4 py-8 max-w-5xl">
+                        <header className="text-center mb-10">
+                            <div className="inline-block p-2 rounded-full bg-purple-900/30 border border-purple-500/30 mb-4 animate-pulse">
+                                <Sparkles className="inline-block w-6 h-6 text-purple-400 mr-2" />
+                                <span className="text-purple-200 text-sm font-medium tracking-wider">CREATIVE_AI // ADVENT</span>
+                            </div>
+                            <h1 className="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-300 to-cyan-300 drop-shadow-[0_0_15px_rgba(168,85,247,0.4)]">
+                                Innovation Calendar
+                            </h1>
+                            <p className="mt-4 text-slate-300 max-w-lg mx-auto leading-relaxed">
+                                24 Tage voller digitaler Inspiration, KI-Easter-Eggs und Medien-Humor für das beste Team.
+                            </p>
+                        </header>
+
+                        {/* Grid */}
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                            {adventData.map((data) => {
+                                const isOpen = openDoors.includes(data.day);
+                                const isLocked = !isDoorUnlockable(data.day);
+
+                                return (
+                                    <button
+                                        key={data.day}
+                                        onClick={() => handleDoorClick(data)}
+                                        className={`
+                                            relative h-32 w-full rounded-2xl border-2 transition-all duration-500 transform hover:scale-105 active:scale-95 group perspective-1000 overflow-hidden
+                                            ${isOpen 
+                                                ? 'bg-purple-900/40 border-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.3)]' 
+                                                : isLocked 
+                                                    ? 'bg-slate-800/60 border-slate-700/50 cursor-not-allowed opacity-70 grayscale' 
+                                                    : 'bg-slate-800/80 border-slate-600 hover:border-pink-400 hover:shadow-[0_0_15px_rgba(236,72,153,0.3)] cursor-pointer'
+                                            }
+                                        `}
+                                    >
+                                        <div className="flex flex-col items-center justify-center h-full w-full relative z-10">
+                                            <span className={`text-2xl font-bold font-mono mb-2 ${isOpen ? 'text-purple-300' : 'text-slate-400 group-hover:text-white'}`}>
+                                                {data.day}
+                                            </span>
+                                            
+                                            {isOpen ? (
+                                                <div className="animate-fade-in text-purple-400 scale-110">
+                                                    <Unlock size={24} />
+                                                </div>
+                                            ) : isLocked ? (
+                                                <Lock size={20} className="text-slate-600" />
+                                            ) : (
+                                                <Sparkles size={24} className="text-pink-400 group-hover:animate-spin-slow" />
+                                            )}
+                                        </div>
+
+                                        {!isOpen && !isLocked && (
+                                            <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 to-cyan-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </main>
+
+                    {/* Modal / Popup */}
+                    {modalContent && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-300">
+                            <div className="bg-slate-900 border border-purple-500/30 rounded-3xl p-8 max-w-lg w-full relative shadow-[0_0_60px_rgba(168,85,247,0.2)] transform transition-all scale-100">
+                                
+                                <button 
+                                    onClick={closeModal}
+                                    className="absolute top-4 right-4 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full p-2 transition-colors"
+                                >
+                                    ✕
+                                </button>
+
+                                <div className="text-center">
+                                    <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-purple-900/50 to-slate-800 text-purple-300 mb-6 ring-1 ring-purple-500/40 shadow-lg">
+                                        {modalContent.icon}
+                                    </div>
+                                    
+                                    <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 mb-2">
+                                        Tag {modalContent.day}
+                                    </h2>
+                                    
+                                    <div className="h-1 w-20 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 mx-auto rounded-full mb-8"></div>
+                                    
+                                    <p className="text-xl text-slate-200 leading-relaxed font-light">
+                                        "{modalContent.text}"
+                                    </p>
+
+                                    <button 
+                                        onClick={closeModal}
+                                        className="mt-10 px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-full font-medium transition-all shadow-lg hover:shadow-purple-500/25 active:scale-95"
+                                    >
+                                        Inspiriert ✨
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<AdventCalendar />);
+    </script>
+</body>
+</html>
